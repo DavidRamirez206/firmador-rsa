@@ -1,0 +1,7 @@
+# Claves y firmas de prueba: nunca se suben al repositorio
+*.pem
+*.sig
+
+# Archivos locales
+__pycache__/
+.venv/

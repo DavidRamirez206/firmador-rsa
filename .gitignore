@@ -2,6 +2,11 @@
 *.pem
 *.sig
 
-# Archivos locales
-__pycache__/
-.venv/
+# Archivos compilados
+out/
+*.class
+
+# Archivos locales del IDE
+.idea/
+.vscode/
+*.iml

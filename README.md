@@ -61,15 +61,15 @@ openssl dgst -sha256 -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:digest
     -sign privada.pem -out documento.txt.sig documento.txt
 ```
 
-## Para la sustentación
+## Detalles técnicos
 
-- **Firma digital:** se calcula el hash SHA-256 del archivo y se firma con la clave privada. Cualquiera
-  con la clave pública puede comprobarlo. Garantiza integridad y autenticidad, **no** confidencialidad:
-  el archivo no se cifra.
-- **RSA de 3072 bits:** unos 128 bits de seguridad, según NIST SP 800-57.
-- **PSS en lugar de PKCS#1 v1.5:** es el esquema de relleno recomendado para firmas nuevas (RFC 8017);
-  incluye un salt aleatorio, así que firmar dos veces el mismo archivo produce firmas distintas.
-- **Protección de la clave privada:** de la contraseña se deriva una llave (PBKDF2) con la que se cifra
-  la clave (AES-256-CBC). Sin la contraseña correcta no se puede cargar.
-- **Límite:** la verificación demuestra que firmó quien tiene la clave privada correspondiente a esa
-  clave pública; que la clave pública sea de quien dice ser hay que confirmarlo por otro medio.
+| Aspecto | Implementación |
+|---|---|
+| Claves | RSA de 3072 bits (unos 128 bits de seguridad, NIST SP 800-57), exponente público 65537 |
+| Protección de la clave privada | Llave derivada de la contraseña con PBKDF2; cifrado AES-256-CBC |
+| Firma | RSA-PSS (RFC 8017) sobre el hash SHA-256 del archivo |
+| Salt de PSS | Aleatorio: dos firmas del mismo archivo son distintas |
+
+La firma garantiza integridad y autenticidad, no confidencialidad: el archivo no se cifra. La
+verificación demuestra que firmó quien tiene la clave privada correspondiente a la clave pública usada;
+la identidad del dueño de esa clave pública debe confirmarse por otro medio.

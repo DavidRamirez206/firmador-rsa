@@ -14,16 +14,27 @@ Requiere Python 3.9 o superior.
 python3 -m venv .venv
 source .venv/bin/activate        # En Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python main.py
+python src/main.py
+```
+
+## Estructura
+
+```
+src/
+  main.py        Menú principal
+  claves.py      Opción 1: generación del par de claves
+  firmar.py      Opción 2: firma de un archivo
+  verificar.py   Opción 3: verificación de una firma
+requirements.txt Dependencias
 ```
 
 ## Reparto del trabajo
 
 | Parte | Archivos | Responsable | Estado |
 |---|---|---|---|
-| Menú y generación de claves | `main.py`, `claves.py` | Ismael Barrionuevo (`DavidRamirez206`) | Hecho |
-| Firmar archivo | `firmar.py` | Catalina Bernal (`CatalinaBernalB`) | Pendiente |
-| Verificar firma | `verificar.py` | Luis López (`Rashomon999`) | Pendiente |
+| Menú y generación de claves | `src/main.py`, `src/claves.py` | Ismael Barrionuevo (`DavidRamirez206`) | Hecho |
+| Firmar archivo | `src/firmar.py` | Catalina Bernal (`CatalinaBernalB`) | Pendiente |
+| Verificar firma | `src/verificar.py` | Luis López (`Rashomon999`) | Pendiente |
 
 Cada archivo pendiente explica en su encabezado las entradas, los pasos y las funciones a usar.
 
@@ -34,7 +45,7 @@ Cada persona modifica solo su archivo, en una rama propia:
 ```bash
 git checkout -b firmar           # o: verificar
 # ...programar y probar...
-git add firmar.py
+git add src/firmar.py
 git commit -m "Implementa la firma de archivos"
 git push -u origin firmar        # y abrir un pull request hacia main
 ```

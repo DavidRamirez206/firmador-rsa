@@ -77,7 +77,9 @@ openssl dgst -sha256 -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:digest
 | Aspecto | Implementación |
 |---|---|
 | Claves | RSA de 3072 bits (unos 128 bits de seguridad, NIST SP 800-57), exponente público 65537 |
-| Protección de la clave privada | Llave derivada de la contraseña con PBKDF2; cifrado AES-256-CBC |
+| Protección de la clave privada | PKCS#8 cifrado con AES-256-CBC; llave derivada con PBKDF2-HMAC-SHA256, 600 000 iteraciones y salt de 16 bytes |
+| Contraseña | Mínimo 12 caracteres |
+| Permisos de la clave privada | `600` (solo el dueño; no aplica en Windows) |
 | Firma | RSA-PSS (RFC 8017) sobre el hash SHA-256 del archivo |
 | Salt de PSS | Aleatorio: dos firmas del mismo archivo son distintas |
 

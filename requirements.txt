@@ -1,1 +1,2 @@
 cryptography>=42
+pycryptodome>=3.23

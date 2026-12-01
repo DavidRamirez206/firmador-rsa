@@ -7,9 +7,11 @@ Produce dos archivos separados en formato PEM (texto):
   pensada para compartirse.
 """
 
+import os
 from getpass import getpass
 from pathlib import Path
 
+from Crypto.PublicKey import RSA
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
@@ -19,6 +21,18 @@ TAMANO_CLAVE = 3072
 
 # Exponente público estándar (F4).
 EXPONENTE_PUBLICO = 65537
+
+# Cifrado de la clave privada: la llave se deriva de la contraseña con
+# PBKDF2-HMAC-SHA256 y la clave se cifra con AES-256-CBC (PKCS#8, PBES2).
+PROTECCION = "PBKDF2WithHMAC-SHA256AndAES256-CBC"
+
+# Iteraciones y salt de PBKDF2. Cada iteración encarece los intentos de
+# adivinar la contraseña (OWASP recomienda 600 000 para HMAC-SHA256).
+ITERACIONES = 600_000
+TAMANO_SALT = 16
+
+# Longitud mínima aceptada para la contraseña.
+LONGITUD_MINIMA = 12
 
 
 def generar_par_claves(contrasena):
@@ -35,15 +49,20 @@ def generar_par_claves(contrasena):
         key_size=TAMANO_CLAVE,
     )
 
-    # BestAvailableEncryption deja que la librería elija el cifrado: deriva
-    # una llave a partir de la contraseña (PBKDF2) y cifra con AES-256-CBC.
-    # La contraseña no se guarda en ningún lado.
-    pem_privada = clave_privada.private_bytes(
-        encoding=serialization.Encoding.PEM,
+    # La librería cryptography no permite elegir las iteraciones en este
+    # formato, así que el cifrado se hace con pycryptodome: recibe la clave
+    # sin cifrar (solo en memoria) y devuelve el PEM cifrado.
+    der_sin_cifrar = clave_privada.private_bytes(
+        encoding=serialization.Encoding.DER,
         format=serialization.PrivateFormat.PKCS8,
-        encryption_algorithm=serialization.BestAvailableEncryption(
-            contrasena.encode("utf-8")
-        ),
+        encryption_algorithm=serialization.NoEncryption(),
+    )
+    pem_privada = RSA.import_key(der_sin_cifrar).export_key(
+        format="PEM",
+        pkcs=8,
+        passphrase=contrasena.encode("utf-8"),
+        protection=PROTECCION,
+        prot_params={"iteration_count": ITERACIONES, "salt_size": TAMANO_SALT},
     )
 
     # La clave pública se deriva de la privada.
@@ -59,14 +78,30 @@ def pedir_contrasena_nueva():
     """Pide la contraseña dos veces, sin mostrarla en pantalla.
 
     Raises:
-        ValueError: si está vacía o las dos entradas no coinciden.
+        ValueError: si es muy corta o las dos entradas no coinciden.
     """
-    contrasena = getpass("Contraseña para la clave privada: ")
-    if not contrasena:
-        raise ValueError("La contraseña no puede estar vacía.")
+    contrasena = getpass(
+        f"Contraseña para la clave privada (mínimo {LONGITUD_MINIMA}): "
+    )
+    if len(contrasena) < LONGITUD_MINIMA:
+        raise ValueError(
+            f"La contraseña debe tener al menos {LONGITUD_MINIMA} caracteres."
+        )
     if getpass("Repita la contraseña: ") != contrasena:
         raise ValueError("Las contraseñas no coinciden.")
     return contrasena
+
+
+def guardar_clave_privada(ruta, datos):
+    """Crea el archivo de la clave privada accesible solo para su dueño.
+
+    Los permisos 600 se fijan al crear el archivo, así nunca queda expuesto.
+    O_EXCL impide sobrescribir uno existente. En Windows no se aplican los
+    permisos de estilo Unix.
+    """
+    descriptor = os.open(ruta, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "wb") as archivo:
+        archivo.write(datos)
 
 
 def opcion_generar():
@@ -90,7 +125,7 @@ def opcion_generar():
 
     pem_privada, pem_publica = generar_par_claves(pedir_contrasena_nueva())
 
-    ruta_privada.write_bytes(pem_privada)
+    guardar_clave_privada(ruta_privada, pem_privada)
     ruta_publica.write_bytes(pem_publica)
 
     print(f"Clave privada (protegida) guardada en: {ruta_privada}")

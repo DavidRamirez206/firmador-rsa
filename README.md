@@ -30,7 +30,7 @@ src/
 | Parte | Archivos | Responsable | Estado |
 |---|---|---|---|
 | Menú y generación de claves | `src/Main.java`, `src/Claves.java` | Ismael Barrionuevo (`DavidRamirez206`) | Hecho |
-| Firmar archivo | `src/Firmar.java` | Catalina Bernal (`CatalinaBernalB`) | Pendiente |
+| Firmar archivo | `src/Firmar.java` | Catalina Bernal (`CatalinaBernalB`) | Hecho |
 | Verificar firma | `src/Verificar.java` | Luis López (`Rashomon999`) | Hecho |
 
 Cada archivo pendiente explica en su encabezado las entradas, los pasos y las clases de Java a usar.

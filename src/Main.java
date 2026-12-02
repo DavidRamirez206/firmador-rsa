@@ -1,3 +1,4 @@
+import java.nio.file.NoSuchFileException;
 import java.util.Scanner;
 
 /**
@@ -43,8 +44,12 @@ public class Main {
                 }
             } catch (UnsupportedOperationException e) {
                 System.out.println("Esta opción todavía está pendiente.");
+            } catch (NoSuchFileException e) {
+                System.out.println("Error: no existe el archivo '" + e.getFile() + "'.");
             } catch (Exception e) {
-                System.out.println("Error: " + e);
+                // Se muestra solo el mensaje; si no hay, el nombre de la excepción.
+                String mensaje = e.getMessage();
+                System.out.println("Error: " + (mensaje != null ? mensaje : e.toString()));
             }
         }
     }

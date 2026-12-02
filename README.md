@@ -29,7 +29,7 @@ src/
 
 | Parte | Archivos | Responsable | Estado |
 |---|---|---|---|
-| Menú y generación de claves | `src/Main.java`, `src/Claves.java` | Ismael Barrionuevo (`DavidRamirez206`) | Menú base listo; claves pendiente |
+| Menú y generación de claves | `src/Main.java`, `src/Claves.java` | Ismael Barrionuevo (`DavidRamirez206`) | Hecho |
 | Firmar archivo | `src/Firmar.java` | Catalina Bernal (`CatalinaBernalB`) | Pendiente |
 | Verificar firma | `src/Verificar.java` | Luis López (`Rashomon999`) | Hecho |
 
